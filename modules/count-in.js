@@ -577,7 +577,10 @@ YTU.register({
         const k = metro.next;
         const when = now + (start + k * period - vt) / rate;
         if (when > now + 0.15) break;
-        if (when >= now - 0.01) click(Math.max(now, when), ((k % perBar) + perBar) % perBar === 0, metro.nodes);
+        // No click on the loop's end: playback jumps back there (or counts in again), so that beat
+        // never plays. Clicking it anyway sounds like one beat too many before the loop starts.
+        const atLoopEnd = loopReady() && vt < song.loop.b && start + k * period >= song.loop.b - 0.08;
+        if (when >= now - 0.01 && !atLoopEnd) click(Math.max(now, when), ((k % perBar) + perBar) % perBar === 0, metro.nodes);
         metro.next = k + 1;
       }
       if (metro.nodes.length > 40) metro.nodes = metro.nodes.slice(-20);
